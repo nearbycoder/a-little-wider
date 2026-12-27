@@ -1,0 +1,234 @@
+namespace wider
+
+// One call to aw_step advances exactly 1/120 second. All mechanics, including
+// grip prediction, the chair's coupled springs, route, score and fatal bite,
+// live here. The host supplies button levels, horizontal travel and lean.
+@repr(C)
+pub struct Game {
+    a: Pad
+    b: Pad
+    time: f64 = 0.0
+    clock: f64 = 0.0
+    started: f64 = 0.0
+    phase: f64 = 0.03
+    air: f64 = 0.0
+    pressure: f64 = 0.0
+    bite: f64 = 0.0
+    jaw: f64 = 112.0
+    supports: f64 = 2.0
+    reach: f64 = REACH
+    x: f64 = 149.0
+    y: f64 = 11.0
+    vx: f64 = 0.0
+    vy: f64 = 0.0
+    roll: f64 = 0.0
+    spin: f64 = 0.0
+    swing: f64 = 0.0
+    swing_v: f64 = 0.0
+    flight: f64 = 0.0
+    free_time: f64 = 0.0
+    launch: f64 = 0.0
+    loaded: f64 = 0.0
+    pickup: f64 = 0.0
+    section: f64 = 0.0
+    progress: f64 = 0.0
+    best: f64 = 0.0
+    places: f64 = 0.0
+    tucks: f64 = 0.0
+    rescues: f64 = 0.0
+    wedges: f64 = 0.0
+    slips: f64 = 0.0
+    thumb: f64 = 0.0
+    // 0 playing, 1 X-ray, 2 outside
+    end: f64 = 0.0
+}
+
+pub fn smooth(x: f64) -> f64 {
+    let s = std.num.clamp(x, 0.0, 1.0)
+    s * s * (3.0 - 2.0 * s)
+}
+
+priv fn breathe(mut g: Game) {
+    let duration = 5.85 - g.loaded * 1.45 - g.section * 0.24
+    g.phase += DT / duration
+    if g.phase >= 1.0 { g.phase -= 1.0 }
+    let inhale = smooth((g.phase - 0.065) / 0.35)
+    let exhale = smooth((g.phase - 0.47) / (0.39 - g.loaded * 0.16))
+    g.air = inhale - exhale
+    g.pressure = 1.0 - g.air
+    // A well timed stride borrows the rising jaw. The basket gives some of
+    // the lost reach back when the kernel is swinging towards the lip.
+    let pendulum = std.num.clamp(-g.swing * 15.0, 0.0, 13.0)
+    g.reach = REACH - 8.0 * g.pressure - g.loaded * (18.0 - pendulum)
+}
+
+priv fn supports(g: Game) -> f64 {
+    let a = if g.a.mode == PLANTED { 1.0 } else { 0.0 }
+    let b = if g.b.mode == PLANTED { 1.0 } else { 0.0 }
+    a + b
+}
+
+priv fn steer(mut p: Pad, dx: f64, lean: f64, base: f64, limit: f64, load: f64) {
+    let target = std.num.clamp(p.x + dx, base - limit, base + limit)
+    aim(mut p, target, lean, load)
+}
+
+priv fn handle(mut g: Game, buttons: i32, dx: f64, lean_a: f64, dy: f64, lean_b: f64) {
+    let one = (buttons & 1) != 0
+    let two = (buttons & 2) != 0
+    let was_free = g.supports == 0.0
+    if one { take(mut g.a) }
+    if two { take(mut g.b) }
+    let none = supports(g) == 0.0
+    if none && !was_free {
+        g.flight = std.num.clamp(g.vx * 0.87 + g.launch, -350.0, 350.0)
+        g.launch = 0.0
+    }
+    if none {
+        let hand = (dx + dy) * (if one && two { 0.5 } else { 1.0 })
+        let drive = std.num.clamp(hand * 120.0, -480.0, 480.0)
+        let impulse = (0.79 + g.air * 0.46) * drive
+        g.flight = std.num.clamp(g.flight * 0.993 + impulse * 0.035, -410.0, 410.0)
+        // Momentum carries the chair and both loose posts as a single body.
+        g.a.x += g.flight * DT
+        g.b.x += g.flight * DT
+    } else {
+        g.launch = std.num.clamp(g.launch * 0.947 + (dx + dy) * 1.53, -130.0, 130.0)
+    }
+    // Both hands can move at once only when neither pad is planted.
+    let limit = if none { g.reach * 0.59 } else { g.reach }
+    let a_origin = if none { g.x } else { g.b.x }
+    let b_origin = if none { g.x } else { g.a.x }
+    if one { steer(mut g.a, dx, lean_a, a_origin, limit, g.loaded) }
+    if two { steer(mut g.b, dy, lean_b, b_origin, limit, g.loaded) }
+    if !one && g.a.mode == HELD {
+        plant(mut g.a, g.loaded)
+        g.places += 1.0
+    }
+    if !two && g.b.mode == HELD {
+        plant(mut g.b, g.loaded)
+        g.places += 1.0
+    }
+}
+
+priv fn jaws(mut g: Game) {
+    let old_count = g.supports
+    let before_a = g.a.mode == PLANTED
+    let before_b = g.b.mode == PLANTED
+    seat(mut g.a, g.loaded, g.pressure, before_b)
+    seat(mut g.b, g.loaded, g.pressure, before_a)
+    if (before_a && g.a.mode == LOOSE) || (before_b && g.b.mode == LOOSE) {
+        g.slips += 1.0
+    }
+    g.supports = supports(g)
+    if g.supports == 0.0 {
+        if old_count > 0.0 { g.tucks += 1.0 }
+        g.free_time += DT
+        // 0.5 s to catch an exhale, over a second on a clean inhale.
+        let snap = 0.64 + g.pressure * (1.12 + g.loaded * 0.46)
+        g.bite = std.num.min(1.0, g.bite + DT * (snap + g.free_time * 0.35))
+        if g.bite >= 1.0 { g.end = 1.0 }
+    } else {
+        if old_count == 0.0 && g.free_time > 0.05 {
+            let jam_a = g.a.mode == PLANTED && g.a.grade == 2.0 && g.a.lean.abs() > 113.0
+            let jam_b = g.b.mode == PLANTED && g.b.grade == 2.0 && g.b.lean.abs() > 113.0
+            if g.bite > 0.32 || jam_a || jam_b {
+                g.rescues += 1.0
+                g.vy = -190.0
+                g.spin += 1.8
+            }
+            if jam_a || jam_b {
+                g.wedges += 1.0
+                g.vy = -355.0
+                g.spin = if jam_a { -3.1 } else { 3.1 }
+                g.bite *= 0.35
+            }
+        }
+        g.free_time = 0.0
+        g.bite = std.num.max(0.0, g.bite - DT * 4.8)
+    }
+    let opening = 109.0 + 29.0 * g.air - (2.0 - g.supports) * 9.5 - g.loaded * (2.0 + 15.0 * g.pressure)
+    g.jaw += (opening * (1.0 - g.bite) - g.jaw) * 0.21
+    if g.end == 1.0 { g.jaw = 0.0 }
+}
+
+priv fn chair(mut g: Game) {
+    let spread = (g.a.x - g.b.x).abs()
+    let wide = std.num.clamp(spread / REACH, 0.0, 1.0)
+    let h1 = (g.a.bottom - g.a.top) * 0.5
+    let h2 = (g.b.bottom - g.b.top) * 0.5
+    let alone = g.supports == 1.0
+    let a_leads = g.a.mode == PLANTED
+    let lead = if a_leads { g.a.x } else { g.b.x }
+    let held = if a_leads { g.b.x } else { g.a.x }
+    let share = if g.a.mode == LOOSE || g.b.mode == LOOSE { 0.1 } else { 0.31 }
+    let middle = if alone { lead + (held - lead) * share } else { (g.a.x + g.b.x) * 0.5 }
+    let ox = middle - g.loaded * (13.0 - 12.0 * g.swing)
+    let supported_height = if a_leads { h1 } else { h2 }
+    let hy = if alone { supported_height - 12.0 } else { (h1 + h2) * 0.5 }
+    let oy = hy + 19.0 - wide * 14.0 + g.loaded * 13.0 - g.air * 3.0
+    let stiffness = 86.0 - g.loaded * 26.0
+    let ax = (ox - g.x) * stiffness - g.vx * (13.5 - g.loaded * 3.0)
+    if g.supports > 0.0 {
+        g.vx += ax * DT
+        g.vy += ((oy - g.y) * 106.0 - g.vy * 11.8) * DT
+    } else {
+        g.vx = g.flight
+        g.vy += (160.0 - 203.0 * g.air - g.vy * 3.3) * DT
+    }
+    g.x = std.num.clamp(g.x + g.vx * DT, -80.0, KERNEL - 10.0)
+    g.y = std.num.clamp(g.y + g.vy * DT, -52.0, 63.0)
+    let delta = if g.a.x < g.b.x { h2 - h1 } else { h1 - h2 }
+    let list = if alone { (held - lead) * 0.0015 } else { delta / (spread + 70.0) }
+    let torque = list - g.loaded * 0.21 + g.vx * 0.00051 + g.loaded * g.swing * 0.124
+    g.spin += ((torque - g.roll) * 64.0 - g.spin * 8.2) * DT
+    g.roll = std.num.clamp(g.roll + g.spin * DT, -0.65, 0.65)
+    // The popcorn in its basket is a damped pendulum accelerated by the rig.
+    g.swing_v += (-33.0 * g.swing - 3.2 * g.swing_v - std.num.clamp(ax, -2000.0, 2000.0) * 0.023) * DT
+    g.swing = std.num.clamp(g.swing + g.swing_v * DT, -1.05, 1.05)
+    if g.a.mode == LOOSE { g.a.x += (g.x - 45.0 - g.a.x) * DT * 5.5 }
+    if g.b.mode == LOOSE { g.b.x += (g.x + 45.0 - g.b.x) * DT * 5.5 }
+}
+
+priv fn journey(mut g: Game) {
+    g.section = zone(g.x)
+    if g.loaded == 0.0 && g.x + 129.0 >= KERNEL && g.supports > 0.0 {
+        g.loaded = 1.0
+        g.swing = -0.94
+        g.swing_v = -3.0
+        g.spin -= 2.4
+        g.vy += 94.0
+    }
+    if g.loaded == 1.0 {
+        g.pickup += DT
+        if g.x < 435.0 { g.thumb = 1.0 }
+        if g.x <= EXIT && g.supports > 0.0 { g.end = 2.0 }
+    }
+    let depth = std.num.clamp((g.x - EXIT) / (KERNEL - 129.0 - EXIT), 0.0, 1.0)
+    g.progress = if g.loaded > 0.0 { 1.0 - depth * 0.5 } else { depth * 0.5 }
+    g.best = std.num.max(g.best, g.progress)
+}
+
+@export("aw_init")
+pub fn init(mut g: Game) {
+    g = Game { a: Pad { x: 68.0 }, b: Pad { x: 230.0 } }
+    inspect(mut g.a, 0.0)
+    inspect(mut g.b, 0.0)
+}
+
+@export("aw_step")
+pub fn step(mut g: Game, buttons: i32, dx: f64, lean_a: f64, dy: f64, lean_b: f64) {
+    if g.end != 0.0 { return }
+    if buttons != 0 { g.started = 1.0 }
+    g.time += DT
+    g.clock += g.started * DT
+    breathe(mut g)
+    handle(mut g, buttons, dx, lean_a, dy, lean_b)
+    jaws(mut g)
+    if g.end != 0.0 { return }
+    chair(mut g)
+    journey(mut g)
+}
+
+@export("aw_size")
+pub fn size() -> u32 { std.mem.size_of<Game>().to_u32() }

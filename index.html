@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#1d0b19" />
+    <title>A Little Wider · A dragon dentistry game</title>
+    <meta
+      name="description"
+      content="Walk two striped props into a sleeping dragon’s mouth. Bring the popcorn home before she bites. A free, single-player physics game for your browser."
+    />
+    <link rel="canonical" href="https://nearbycoder.github.io/a-little-wider/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="A Little Wider" />
+    <meta
+      property="og:description"
+      content="A sleeping dragon. A stuck kernel. A knight on a very delicate house call."
+    />
+    <meta property="og:url" content="https://nearbycoder.github.io/a-little-wider/" />
+    <meta property="og:image" content="https://nearbycoder.github.io/a-little-wider/media/cover.jpg" />
+    <meta property="og:image:width" content="1920" />
+    <meta property="og:image:height" content="1080" />
+    <meta
+      property="og:image:alt"
+      content="A Little Wider. A tiny knight with a long fork in a chair between a dragon’s teeth."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="./art/clove.svg" type="image/svg+xml" />
+    <link rel="preload" href="./art/house-call.webp" as="image" />
+    <link rel="preload" href="./art/title.svg" as="image" />
+    <link rel="preload" href="./fonts/nunito-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="./common.css" />
+    <link rel="stylesheet" href="./site.css" />
+    <script type="module" src="./site.js"></script>
+  </head>
+  <body>
+    <a href="#main" class="skip-to cta">Skip to game</a>
+    <header id="top">
+      <nav class="bar" aria-label="Main">
+        <a class="brand" href="#top"
+          ><img src="./art/clove.svg" width="51" height="51" alt="" /> A Little Wider</a
+        >
+        <div class="nav-menu" id="nav-menu">
+          <a href="#story">Story</a>
+          <a href="#controls">How to play</a>
+          <a href="#gallery">Gallery</a>
+          <a class="source" href="https://github.com/nearbycoder/a-little-wider"
+            ><svg aria-hidden="true"><use href="./art/icons.svg#code" /></svg>Source code</a
+          >
+        </div>
+        <a class="small-play" href="./play/"
+          >Play free <svg aria-hidden="true"><use href="./art/icons.svg#arrow" /></svg
+        ></a>
+        <button
+          id="nav-toggle"
+          class="tool"
+          aria-expanded="false"
+          aria-controls="nav-menu"
+          aria-label="Open navigation"
+        >
+          <svg aria-hidden="true"><use href="./art/icons.svg#menu" /></svg>
+        </button>
+      </nav>
+    </header>
+    <main id="main">
+      <section class="hero" aria-label="A Little Wider">
+        <div class="key-art">
+          <img
+            width="1672"
+            height="941"
+            fetchpriority="high"
+            src="./art/house-call.webp"
+            alt="A knight dangles in a dental chair between two striped props. His long fork almost reaches the popcorn behind the last molar."
+          />
+          <button class="crown" id="crown" aria-label="Tap the gold tooth">
+            <i></i><span aria-hidden="true"></span>
+          </button>
+          <output id="gold-line" aria-live="polite"></output>
+        </div>
+        <div class="hero-copy">
+          <h1><img width="700" height="335" src="./art/title.svg" alt="A Little Wider" /></h1>
+          <p>A dragon has popcorn stuck behind her last molar. <strong>You’re going in.</strong></p>
+          <div class="row actions">
+            <a class="cta" href="./play/"
+              ><svg aria-hidden="true"><use href="./art/icons.svg#play" /></svg>Play free</a
+            >
+            <a class="sub" href="./media/trailer.mp4" data-watch
+              ><svg aria-hidden="true"><use href="./art/icons.svg#reel" /></svg>Watch trailer</a
+            >
+          </div>
+          <div class="hero-note"><span>Single player</span><i></i><span>Plays in your browser</span></div>
+        </div>
+        <div class="motes" aria-hidden="true"></div>
+      </section>
+
+      <section id="story" class="story">
+        <div class="wrap spread">
+          <div class="poster">
+            <a href="./media/trailer.mp4" data-watch aria-label="Watch trailer 0:46">
+              <img
+                src="./media/poster.jpg"
+                width="1920"
+                height="1080"
+                loading="lazy"
+                alt="Nell is asleep on the roof of a golden cinema under a full moon."
+              />
+              <span class="watch-icon"
+                ><svg aria-hidden="true"><use href="./art/icons.svg#play" /></svg
+              ></span>
+              <span class="runtime">0:46</span>
+            </a>
+            <div class="transcript">
+              <details>
+                <summary>Trailer transcript</summary>
+                <p>A penny drops into a dispenser. Sir Clove rolls into a dragon’s mouth.</p>
+                <blockquote>
+                  “A penny buys a knight. Two props. One very long fork. And the finest seat… in the house.”
+                </blockquote>
+                <p>
+                  The dragon is curled up on a cinema roof. The knight swings between teeth, briefly lifting
+                  both props to cross a gap.
+                </p>
+                <blockquote>
+                  “Nell has popcorn stuck behind her last molar. Walk the props. Mind the gold. And if you
+                  drop both…”
+                </blockquote>
+                <p>Chomp! A dental X-ray shows a very flat knight.</p>
+                <blockquote>“Another penny.”</blockquote>
+                <p>Another knight makes the crossing. The popcorn pops off the fork into the basket.</p>
+                <blockquote>“Got it? Now do it backwards.”</blockquote>
+                <p>
+                  The knight gives a thumbs-up. A rubber foot slips. Chomp! On the X-ray, his thumb is still
+                  up.
+                </p>
+                <blockquote>“A Little Wider. She bites on the way out.”</blockquote>
+              </details>
+              <a download href="./media/trailer.vtt">English captions</a>
+              <a download href="./media/trailer.mp4"
+                >MP4 <svg aria-hidden="true"><use href="./art/icons.svg#download" /></svg
+              ></a>
+            </div>
+          </div>
+          <div class="blurb">
+            <div class="eyebrow lead">
+              <svg aria-hidden="true"><use href="./art/icons.svg#spark" /></svg> The Saturday matinee
+            </div>
+            <h2>A house call on the roof.</h2>
+            <p>
+              Every Saturday, Nell watches the pictures through the Palace skylight. Tonight she’s fallen
+              asleep with a piece of popcorn lodged behind her last molar.
+            </p>
+            <p>
+              One penny gets her Sir Clove, a knight with two spring-loaded props and a very long fork.
+              Getting the popcorn out is half the job.
+            </p>
+            <button class="voice" id="listen" aria-pressed="false">
+              <span
+                ><svg aria-hidden="true"><use href="./art/icons.svg#sound" /></svg></span
+              ><span>“Easy now. Just a little wider.”</span>
+            </button>
+            <audio id="clip" src="./audio/voice/wider.mp3" preload="none"></audio>
+          </div>
+        </div>
+      </section>
+
+      <section id="controls" class="paper">
+        <div class="wrap">
+          <div class="guide-head">
+            <div class="eyebrow lead">
+              <svg aria-hidden="true"><use href="./art/icons.svg#book" /></svg> Sir Clove’s field guide
+            </div>
+            <h2>How to play</h2>
+          </div>
+          <div class="manual">
+            <div id="instructions">
+              <div class="modes" role="group" aria-label="Choose a control scheme">
+                <button data-mode="mouse" aria-pressed="true">
+                  <svg aria-hidden="true"><use href="./art/icons.svg#mouse" /></svg>Mouse
+                </button>
+                <button data-mode="keyboard" aria-pressed="false">
+                  <svg aria-hidden="true"><use href="./art/icons.svg#keys" /></svg>Keys
+                </button>
+                <button data-mode="touch" aria-pressed="false">
+                  <svg aria-hidden="true"><use href="./art/icons.svg#hand" /></svg>Touch
+                </button>
+                <button data-mode="pad" aria-pressed="false">
+                  <svg aria-hidden="true"><use href="./art/icons.svg#pad" /></svg>Gamepad
+                </button>
+              </div>
+              <ol class="steps">
+                <li>
+                  <h3>Walk the props</h3>
+                  <p id="device-line" aria-live="polite">
+                    Hold the <strong>left button</strong> for red or the <strong>right button</strong> for
+                    teal. Drag the rear prop past the other. Release to plant.
+                  </p>
+                </li>
+                <li>
+                  <h3>Watch the feet</h3>
+                  <p>
+                    Stand straight on flat enamel. A curling rubber foot is about to slip. Aim for a mint
+                    notch and tilt sharply to wedge a prop into it.
+                  </p>
+                </li>
+                <li>
+                  <h3>Bring the kernel home</h3>
+                  <p>
+                    Your fork picks it up automatically. Go left. The basket pulls harder and the bites come
+                    quicker. Lose both props and it’s back to the lip.
+                  </p>
+                </li>
+              </ol>
+              <p id="tuck">
+                <strong>Feeling brave?</strong> On an inhale, hold both buttons and swing over the missing
+                tooth.
+              </p>
+            </div>
+            <div class="field">
+              <div class="demo" id="demo">
+                <canvas
+                  width="1024"
+                  height="576"
+                  id="tooth"
+                  aria-label="Demonstration of a prop on the second incisor. Without the kernel, the foot holds. With the kernel, the same foot slides."
+                ></canvas>
+                <div class="demo-title">
+                  <svg aria-hidden="true"><use href="./art/icons.svg#spark" /></svg> Test the footing
+                </div>
+                <button id="demo-play" class="tool" aria-label="Play demonstration">
+                  <svg aria-hidden="true"><use href="./art/icons.svg#play" /></svg>
+                </button>
+                <output id="test-result" aria-live="polite"></output>
+              </div>
+              <div class="load-switch" role="group" aria-label="Try the same tooth with different loads">
+                <button data-load="0" aria-pressed="true">Empty chair</button>
+                <button data-load="1" aria-pressed="false">
+                  <svg aria-hidden="true"><use href="./art/icons.svg#corn" /></svg>With popcorn
+                </button>
+              </div>
+              <p>Try both loads on the same tooth. Watch the teal foot on the exhale.</p>
+              <details class="drawer">
+                <summary>
+                  <span class="brad"></span><span class="drawer-label">Equipment drawer</span
+                  ><span class="brad"></span>
+                </summary>
+                <div class="inside">
+                  <button id="wax" aria-label="Use the One Last Scuff wax">
+                    <img src="./art/wax.svg" alt="" loading="lazy" width="176" height="176" />
+                  </button>
+                  <div>
+                    <div class="visor">
+                      <img width="75" height="75" src="./art/clove.svg" alt="" /><i></i>
+                    </div>
+                    <output aria-live="polite" id="scuff">A scuffed helmet. A mysterious tin.</output>
+                  </div>
+                </div>
+              </details>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="gallery" class="gallery wrap">
+        <div class="gallery-heading">
+          <div>
+            <div class="eyebrow lead">
+              <svg aria-hidden="true"><use href="./art/icons.svg#reel" /></svg> Gameplay stills
+            </div>
+            <h2>Inside the dragon</h2>
+          </div>
+          <div class="roll row">
+            <button class="tool" data-delta="-1" aria-label="Previous still">
+              <svg aria-hidden="true"><use href="./art/icons.svg#back" /></svg>
+            </button>
+            <output id="index" aria-label="Current still">1 / 6</output>
+            <button class="tool" data-delta="1" aria-label="Next still">
+              <svg aria-hidden="true"><use href="./art/icons.svg#arrow" /></svg>
+            </button>
+          </div>
+        </div>
+        <div class="showcase">
+          <div class="strip" aria-label="Choose a gameplay still" role="group">
+            <button data-still="front" aria-pressed="true">
+              <img
+                src="./media/front.jpg"
+                width="1920"
+                height="1080"
+                loading="lazy"
+                alt="Sir Clove hangs between the first broad incisors, red plume streaming to the left."
+              /><span>The front teeth</span>
+            </button>
+            <button data-still="gold" aria-pressed="false">
+              <img
+                src="./media/gold.jpg"
+                width="1920"
+                height="1080"
+                loading="lazy"
+                alt="A gold crown, a silver peg and a missing tooth. Both props are locked in."
+              /><span>The gold bridge</span>
+            </button>
+            <button data-still="flight" aria-pressed="false">
+              <img
+                src="./media/flight.jpg"
+                width="1920"
+                height="1080"
+                loading="lazy"
+                alt="Both props tuck in. The chair swings over the peg on an inhale."
+              /><span>The shortcut</span>
+            </button>
+            <button data-still="kernel" aria-pressed="false">
+              <img
+                src="./media/kernel.jpg"
+                width="1920"
+                height="1080"
+                loading="lazy"
+                alt="The popcorn leaps off the fork high over the knight’s head."
+              /><span>The extraction</span>
+            </button>
+            <button data-still="home" aria-pressed="false">
+              <img
+                src="./media/home.jpg"
+                width="1920"
+                height="1080"
+                loading="lazy"
+                alt="The full basket pulls the chair to one side on the rocky trip back."
+              /><span>The trip back</span>
+            </button>
+            <button data-still="bite" aria-pressed="false">
+              <img
+                src="./media/bite.jpg"
+                width="1920"
+                height="1080"
+                loading="lazy"
+                alt="A glowing dental X-ray of an extremely flat knight giving a thumbs-up."
+              /><span>The bite</span>
+            </button>
+          </div>
+          <figure>
+            <a href="./media/front.jpg" id="still" aria-label="Enlarge current screenshot">
+              <img
+                loading="lazy"
+                width="1920"
+                height="1080"
+                src="./media/front.jpg"
+                alt="Sir Clove hangs between the first broad incisors, red plume streaming to the left."
+              />
+              <span class="tool"
+                ><svg aria-hidden="true"><use href="./art/icons.svg#expand" /></svg
+              ></span>
+            </a>
+            <figcaption id="description" aria-live="polite">The front teeth</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="admission wrap">
+        <div class="ticket">
+          <div class="tick-main">
+            <img src="./art/clove.svg" alt="" width="106" height="106" loading="lazy" />
+            <div>
+              <span class="eyebrow">The house challenge</span>
+              <h2>One trip. No double release.</h2>
+              <p>Can you bring the kernel back with at least one prop planted at all times?</p>
+            </div>
+          </div>
+          <div class="stub">
+            <span class="eyebrow">Admit one</span
+            ><a class="cta" href="./play/"
+              >Play free <svg aria-hidden="true"><use href="./art/icons.svg#arrow" /></svg
+            ></a>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap">
+      <div class="foot-links">
+        <a class="brand" href="#top"
+          ><img src="./art/clove.svg" width="45" height="45" alt="" /> A Little Wider</a
+        >
+        <div class="row">
+          <a href="./media/cover.jpg">Cover art</a>
+          <a href="https://github.com/nearbycoder/a-little-wider"
+            >GitHub <svg aria-hidden="true"><use href="./art/icons.svg#external" /></svg
+          ></a>
+          <button id="credits">Credits</button>
+        </div>
+      </div>
+      <p>
+        A penny picture by <a href="https://github.com/nearbycoder">nearbycoder</a>. Built with
+        <a href="https://blood-lang.org/">Blood</a> and WebAssembly.
+      </p>
+    </footer>
+    <dialog id="cinema" aria-label="A Little Wider gameplay trailer">
+      <div class="screen">
+        <div class="bar-movie">
+          <strong>Official gameplay trailer</strong>
+          <button class="tool" aria-label="Close trailer" data-close autofocus>
+            <svg aria-hidden="true"><use href="./art/icons.svg#close" /></svg>
+          </button>
+        </div>
+        <video
+          id="movie"
+          width="1920"
+          height="1080"
+          controls
+          playsinline
+          preload="none"
+          poster="./media/poster.jpg"
+          aria-label="A Little Wider. Gameplay trailer."
+          crossorigin="anonymous"
+        >
+          <source src="./media/trailer.mp4" type="video/mp4" />
+          <track kind="captions" src="./media/trailer.vtt" label="English" srclang="en" default />
+          <a href="./media/trailer.mp4">Download trailer</a>
+        </video>
+        <div class="downloads row">
+          <button id="subtitles" aria-pressed="true" aria-label="CC English captions">CC</button
+          ><a download href="./media/trailer.vtt">English captions</a
+          ><a download href="./media/trailer.mp4">Download MP4</a>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="enlarged" aria-label="Enlarged gameplay screenshot">
+      <div class="screen">
+        <div class="bar-movie">
+          <strong id="large-title" aria-live="polite"></strong>
+          <button class="tool" aria-label="Close screenshot" data-close autofocus>
+            <svg aria-hidden="true"><use href="./art/icons.svg#close" /></svg>
+          </button>
+        </div>
+        <img id="still-full" width="1920" height="1080" alt="" />
+        <div class="downloads row">
+          <button data-delta="-1" class="tool" aria-label="Previous screenshot">
+            <svg aria-hidden="true"><use href="./art/icons.svg#back" /></svg>
+          </button>
+          <a download href="./media/front.jpg" id="download-still">Download image</a>
+          <button data-delta="1" class="tool" aria-label="Next screenshot">
+            <svg aria-hidden="true"><use href="./art/icons.svg#arrow" /></svg>
+          </button>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="credit-roll" aria-labelledby="billing-title">
+      <div class="screen">
+        <div class="bar-movie">
+          <h2 id="billing-title">The credits</h2>
+          <button class="tool" aria-label="Close credits" data-close autofocus>
+            <svg aria-hidden="true"><use href="./art/icons.svg#close" /></svg>
+          </button>
+        </div>
+        <p>
+          <strong>A Little Wider</strong> is a single-player game by nearbycoder. Sir Clove and Nell appear
+          by kind permission of the Palace roof.
+        </p>
+        <p>
+          The game uses a physics simulation written in <a href="https://blood-lang.org/">Blood</a> and
+          drawn with Canvas. The painted scenes were created with OpenAI ImageGen. The original music,
+          voices and effects were made with OpenAI Sound.
+        </p>
+        <p>
+          Set in Fraunces and Nunito Sans. The code is open source under MIT. Original game artwork and
+          recordings are available under CC BY 4.0 where applicable.
+        </p>
+        <a class="plain" href="https://github.com/nearbycoder/a-little-wider#credits-and-licenses"
+          >Source and licensing <svg aria-hidden="true"><use href="./art/icons.svg#external" /></svg
+        ></a>
+      </div>
+    </dialog>
+  </body>
+</html>

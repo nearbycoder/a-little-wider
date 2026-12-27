@@ -1,0 +1,72 @@
+namespace wider
+
+test "three opposing pairs and the weight of a kernel" {
+    // The very same pad position on the second incisor. No kernel, no
+    // motion under an exhale. Loaded, it curls, then travels down the rake.
+    let p = Pad { x: 230.0 }
+    for _i in 0..480 {
+        seat(mut p, 0.0, 1.0, false)
+    }
+    assert p.x == 230.0 && p.grade == 1.0 && p.curl == 0.0
+    for _i in 0..80 {
+        seat(mut p, 1.0, 1.0, false)
+    }
+    assert p.grade == 0.0 && p.curl > 0.2 && p.x == 230.0
+    for _i in 0..160 {
+        seat(mut p, 1.0, 1.0, false)
+    }
+    assert p.x != 230.0 && p.curl == 1.0
+    // Close to the same tooth, either side is stable.
+    for x in [60.0f64, 518.0] {
+        let clean = Pad { x }
+        for _i in 0..900 { seat(mut clean, 1.0, 1.0, false) }
+        assert clean.x == x && clean.curl == 0.0
+    }
+}
+
+test "a tucked chair on the inhale has longer to live" {
+    let inhale = Game { a: Pad { x: 70.0 }, b: Pad { x: 220.0 }, phase: 0.33 }
+    let exhale = Game { a: Pad { x: 70.0 }, b: Pad { x: 220.0 }, phase: 0.88 }
+    for _i in 0..79 {
+        step(mut inhale, 3, 0.0, 0.0, 0.0, 0.0)
+        step(mut exhale, 3, 0.0, 0.0, 0.0, 0.0)
+    }
+    assert inhale.end == 0.0 && exhale.end == 1.0
+    assert exhale.jaw == 0.0
+    step(mut inhale, 2, 0.0, 0.0, 0.0, 0.0)
+    assert inhale.supports == 1.0 && inhale.rescues == 1.0
+    assert inhale.vy < 0.0
+}
+
+test "a sideways lever can pry the jaws back open" {
+    let g = Game { a: Pad { x: 96.0 }, b: Pad { x: 220.0 } }
+    for _i in 0..51 { step(mut g, 3, 0.0, 252.0, 0.0, 0.0) }
+    assert g.bite > 0.7 && g.a.grade == 2.0
+    step(mut g, 2, 0.0, 0.0, 0.0, 0.0)
+    assert g.wedges == 1.0 && g.rescues == 1.0
+    assert g.vy < -230.0 && g.bite < 0.4
+}
+
+test "slant, missing tooth and silver peg all differ" {
+    let p = Pad { x: 1910.0 }
+    inspect(mut p, 0.0)
+    assert p.grade < 0.0
+    aim(mut p, 2019.0, 0.0, 1.0)
+    plant(mut p, 1.0)
+    assert p.grade == 2.0 && p.mode == PLANTED && p.x == 2004.0
+    aim(mut p, 488.0, 88.0, 0.0)
+    assert p.grade == 0.0
+    aim(mut p, 488.0, 0.0, 0.0)
+    assert p.grade == 1.0
+}
+
+test "the coin slot is quiet until the first grip" {
+    let g = Game { a: Pad { x: 0.0 }, b: Pad { x: 0.0 } }
+    init(mut g)
+    for _i in 0..1800 { step(mut g, 0, 0.0, 0.0, 0.0, 0.0) }
+    assert g.supports == 2.0 && g.clock == 0.0 && g.x == 149.0
+    step(mut g, 1, 600.0, 0.0, 0.0, 0.0)
+    assert g.a.x <= g.b.x + REACH && g.clock == DT
+    step(mut g, 0, 0.0, 0.0, 0.0, 0.0)
+    assert g.places == 1.0
+}

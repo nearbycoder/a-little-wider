@@ -1,0 +1,22 @@
+{
+  "sleep": ["track", 0, 52.23, "music"],
+  "rush": ["rush", 0, 48.72, "music"],
+  "credits": ["credits", 0, 24.6, "music"],
+  "marquee": ["marquee", 0, 46, "music"],
+  "inhale": ["breath", 0.11, 2.86, "fx"],
+  "exhale": ["breath", 3.31, 6.2, "fx"],
+  "chirp": ["squeak", 0.73, 1.75, "fx"],
+  "squeal": ["squeak", 2.07, 3.23, "fx"],
+  "lift": ["props", 0.13, 0.9, "fx"],
+  "plant": ["props", 1.96, 2.88, "fx"],
+  "coin": ["coin", 0.69, 2.64, "fx"],
+  "bite": ["chomp", 0, 1.62, "fx"],
+  "pop": ["pop", 0.27, 1.04, "fx"],
+  "catch": ["pop", 1.49, 2.23, "fx"],
+  "ting": ["fork", 0.26, 2.8, "fx"],
+  "click": ["click", 0.76, 1.35, "fx"],
+  "projector": ["reel", 0.15, 6.69, "fx"],
+  "creak": ["creak", 0.55, 1.87, "fx"],
+  "swing": ["swing", 0.02, 0.92, "fx"],
+  "xray": ["xray", 0, 0.83, "fx"]
+}

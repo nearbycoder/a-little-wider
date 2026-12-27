@@ -1,0 +1,29 @@
+{
+  "name": "a-little-wider",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "compile": "node scripts/compile.mjs",
+    "test": "scripts/blood test && node --test tests/*.test.mjs",
+    "check": "scripts/blood check && scripts/blood lint && npm run build && npm test",
+    "qa": "node tests/screens.mjs && node tests/session.mjs && node tests/browser.mjs && node tests/site.mjs && node tests/embed.mjs && node tests/audio.mjs",
+    "start": "node scripts/serve.mjs",
+    "verify": "node scripts/verify-release.mjs",
+    "bundle": "npm run build && python3 scripts/bundle.py",
+    "levels": "node scripts/levels.mjs",
+    "stills": "node scripts/record.mjs --stills",
+    "trailer": "node scripts/record.mjs --trailer && node scripts/mix.mjs",
+    "format": "prettier --write index.html *.css *.js \"play/*.{css,html,js}\" \"scripts/*.{html,mjs,js}\" \"tests/*.{html,mjs}\""
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "playwright": "1.66.1",
+    "prettier": "3.10.3"
+  }
+}

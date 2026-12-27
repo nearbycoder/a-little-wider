@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" fill="none" stroke="#301122" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
+ <title>Sir Clove</title>
+ <path d="M36 21C32 2 18 2 11 12Q7 19 2 16Q4 27 18 24Q13 28 5 27Q19 35 26 19Q30 15 36 21" fill="#f03924"/>
+ <path d="M13 18Q21 5 30 13" stroke="#ffad4f" stroke-width="3"/>
+ <path d="M17 48Q16 22 37 18Q60 12 65 36L65 56Q46 70 23 57Z" fill="#cabfa3"/>
+ <path d="M37 20Q23 35 33 55L22 52Q13 33 37 20" stroke="none" fill="#80717b"/>
+ <path d="M27 40Q45 27 65 30L66 44Q49 53 30 52Z" fill="#220f1f"/>
+ <path d="M29 48Q48 51 67 42L68 55Q54 66 32 62Z" fill="#dec29c"/>
+ <path d="M24 37Q40 20 61 25L65 31Q47 29 27 43Z" fill="#ffe69e"/>
+ <circle cx="25" cy="45" r="6" fill="#ffb749"/>
+ <path d="M47 22Q55 20 59 25" stroke="#fffad9" stroke-width="3.4"/>
+ <path d="M42 40L43 43 M58 37L59 40" stroke="#fff4c2" stroke-width="5"/>
+</svg>

@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+version=$(cat .blood-version)
+compiler=${BLOOD_BIN:-"$HOME/.blood/toolchains/$version/blood"}
+if [ ! -x "$compiler" ] || [[ "$("$compiler" --version)" != "blood ${version#v} "* ]]; then
+  echo "Install Blood $version or set BLOOD_BIN to that compiler." >&2
+  exit 1
+fi
+checkout=$(printf %s "$PWD" | cksum | cut -d" " -f1)
+export BLOOD_DB="${XDG_CACHE_HOME:-$HOME/.cache}/a-little-wider/$version/$checkout/store"
+export XDG_CACHE_HOME="${BLOOD_DB%/store}/cache"
+mkdir -p "$BLOOD_DB" "$XDG_CACHE_HOME"
+cd simulation
+exec "$compiler" "$@"

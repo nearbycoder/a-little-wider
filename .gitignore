@@ -1,0 +1,10 @@
+.work/
+.cache/
+node_modules/
+dist/
+*.dat
+*.log
+.env*
+playwright-report/
+test-results/
+.DS_Store

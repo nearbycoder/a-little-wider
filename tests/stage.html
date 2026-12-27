@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="UTF-8" />
+  <style>
+    @font-face {
+      font-family: Nunito;
+      src: url(../fonts/nunito-sans.woff2);
+      font-weight: 200 1000;
+    }
+    @font-face {
+      font-family: Fraunces;
+      src: url(../fonts/fraunces.woff2);
+      font-weight: 100 900;
+    }
+    body {
+      margin: 0;
+      background: #230c22;
+    }
+    canvas {
+      display: block;
+    }
+  </style>
+  <canvas></canvas>
+  <script type="module">
+    import { boot } from '../play/simulation.js'
+    import { World, backdropReady } from '../play/world.js'
+    import { trip } from './trip.mjs'
+    await Promise.all([
+      backdropReady,
+      document.fonts.load('900 16px Nunito'),
+      document.fonts.load('900 16px Fraunces'),
+    ])
+    const sim = await boot(),
+      s = sim.s
+    const scene = new World(sim.course)
+    const cv = document.querySelector('canvas'),
+      c = cv.getContext('2d')
+    let i = 0,
+      walk = trip(s)
+    window.draw = (frame, w = 1440, h = 810) => {
+      if (i > frame) {
+        sim.reset()
+        i = 0
+        walk = trip(s)
+      }
+      if (cv.width !== w || cv.height !== h) {
+        cv.width = w
+        cv.height = h
+        scene.place(w, h, 1, w < h)
+      }
+      while (i < frame) {
+        const f = walk.next()
+        if (f.done) break
+        sim.tick(...f.value)
+        ++i
+      }
+      scene.follow(s, 0, false, true)
+      scene.paint(c, s, { first: !frame })
+      return [s.x, s.loaded, s.end]
+    }
+    draw(0)
+  </script>
+</html>

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img">
+ <title>One Last Scuff · Gym floor wax</title>
+ <defs>
+  <linearGradient id="rim" x1="0" y1="0" x2=".83" y2=".88">
+    <stop stop-color="#884236"/><stop offset=".18" stop-color="#ffdb78"/><stop offset=".29" stop-color="#fff0aa"/><stop offset=".45" stop-color="#9e4527"/><stop offset=".71" stop-color="#ef963a"/><stop offset=".83" stop-color="#fff4b4"/><stop offset="1" stop-color="#99371c"/>
+  </linearGradient>
+  <linearGradient id="enamel" x2=".4" y2="1">
+    <stop stop-color="#3b7267"/><stop offset=".5" stop-color="#145351"/><stop offset="1" stop-color="#0c303a"/>
+  </linearGradient>
+  <radialGradient id="red"><stop stop-color="#d84c2d"/><stop offset="1" stop-color="#922336"/></radialGradient>
+  <path id="arc" d="M39 131a89 89 0 0 1 178 0"/>
+  <path id="base" d="M28 127a100 100 0 0 0 200 0"/>
+  <path id="shine" d="M0 -15Q2 -2 12 0Q2 2 0 15Q-2 2 -12 0Q-2 -2 0 -15" fill="#ffe89d"/>
+ </defs>
+ <circle cx="128" cy="136" r="116" fill="#78351f" stroke="#290c21" stroke-width="5"/>
+ <circle cx="128" cy="123" r="118" fill="url(#rim)" stroke="#3b1419" stroke-width="4"/>
+ <circle cx="128" cy="123" r="109" fill="url(#enamel)" stroke="#692a20" stroke-width="4"/>
+ <g transform="translate(0 -5)" stroke="#ffd476" stroke-width="2.4">
+  <circle cx="128" cy="128" r="102" fill="none" stroke-dasharray="1 6" stroke-linecap="round"/>
+  <circle cx="128" cy="128" r="73" fill="url(#red)"/>
+  <circle cx="128" cy="128" r="67" fill="none" stroke-width="1.5"/>
+ </g>
+ <g fill="#ffedaf" text-anchor="middle" font-weight="bold">
+  <text font-size="25" font-family="Georgia,serif" letter-spacing="1"><textPath href="#arc" startOffset="50%">One Last Scuff</textPath></text>
+  <text font-size="14" font-family="sans-serif" letter-spacing="2.5"><textPath href="#base" startOffset="50%">GYM FLOOR WAX</textPath></text>
+ </g>
+ <g fill="none" stroke="#ffb46b" stroke-width="2.1" stroke-linecap="round">
+  <path d="M74 157h107m-96 9h90m-72 9h48M88 149l30 28m50-28-29 28m-13-29v28"/>
+ </g>
+ <g stroke="#311022" stroke-width="4" stroke-linejoin="round">
+  <path d="M92 92l37-9 9 28 13 9q22 4 24 20l-1 7H94l-6-16 8-15z" fill="#fff2c0"/>
+  <path d="M91 94l40-11-4 13-30 9z" fill="#ffd260"/>
+  <path d="M90 137h85l-1 10q-29 5-80 0z" fill="#ef9e47"/>
+  <path d="M93 118q13 1 20 18H92l-4-6z" fill="#508576"/>
+  <path d="M117 108l23-7m-16 14 18-5m-11 10 15-3" stroke-linecap="round"/>
+ </g>
+ <use href="#shine" x="163" y="89"/>
+ <use href="#shine" x="38" y="136"/>
+ <use href="#shine" x="218" y="136"/>
+ <path d="M42 185l15 15m-1-5 5 4M180 38l12 8M28 74l4-5" stroke="#ffefbb" stroke-width="2" stroke-linecap="round" opacity=".63"/>
+</svg>

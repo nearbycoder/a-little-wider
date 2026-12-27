@@ -1,0 +1,178 @@
+namespace wider
+
+// The loading on a pad has two components. The rake of the opposing
+// faces pushes the whole post sideways. Compression on a leaning post
+// spreads the feet apart, so it can walk off a ledge even on flat teeth.
+@derive(Copy)
+priv struct Surface {
+    face_y: f64 = 30.0
+    grip_loss: f64 = 3.0
+    downhill: f64 = 0.0
+    socket: f64 = -1000.0
+}
+
+priv fn surface(row: i32, x: f64) -> Surface {
+    let n = if row < 0 { ROOF.len() } else { FLOOR.len() }
+    for i in 0..n {
+        let t = tooth(row, i)
+        if t.left > x { break }
+        if t.right < x { continue }
+        let edge = std.num.min(x - t.left, t.right - x)
+        let lip = std.num.max(0.0, 1.0 - edge / 24.0)
+        let slope = t.rise / (t.right - t.left)
+        let finish = if t.finish == 2.0 { 0.7 } else if t.finish == 4.0 { 0.49 } else if t.finish == 1.0 { 0.16 } else { 0.0 }
+        return Surface {
+            face_y: face(t, x),
+            grip_loss: std.num.max(lip * 1.42, finish) + slope.abs() * 1.27,
+            downhill: slope + (if x - t.left < t.right - x { -lip } else { lip }),
+            socket: t.inset,
+        }
+    }
+    Surface {}
+}
+
+pub const PLANTED: f64 = 0.0
+pub const HELD: f64 = 1.0
+pub const LOOSE: f64 = 2.0
+pub const DT: f64 = 1.0 / 120.0
+
+@repr(C)
+pub struct Pad {
+    x: f64
+    lean: f64 = 0.0
+    mode: f64 = 0.0
+    // y offsets from the moving jaws, measured outwards.
+    top: f64 = 0.0
+    bottom: f64 = 0.0
+    // -1 gap, 0 unstable, 1 safe even on the squeeze, 2 locked.
+    grade: f64 = 1.0
+    risk: f64 = 0.0
+    shear: f64 = 0.0
+    curl: f64 = 0.0
+    speed: f64 = 0.0
+    // Extension and spring velocity, reset only by a new house call.
+    extension: f64 = 1.0
+    recoil: f64 = 0.0
+    age: f64 = 2.0
+    target: f64 = 0.0
+}
+
+// The placement preview and the actual landing share this function. Grade
+// predicts a full exhale with this pad as sole support. The chair can still
+// rest on a pair of marginal placements, or skim a slope on an inhale.
+pub fn inspect(mut p: Pad, load: f64) {
+    let top_x = p.x + p.lean * 0.5
+    let low_x = p.x - p.lean * 0.5
+    let a = surface(-1, top_x)
+    let b = surface(1, low_x)
+    p.top = a.face_y
+    p.bottom = b.face_y
+    p.target = p.x
+    p.shear = a.downhill + b.downhill - 0.055 * load
+    if p.shear.abs() < 0.025 {
+        p.shear = if p.lean > 0.0 { 0.12 } else { -0.12 }
+    }
+    let lost = a.grip_loss >= 3.0 || b.grip_loss >= 3.0
+    let latch = p.lean.abs() > 113.0
+    let socket = if latch { 34.0 } else { 21.0 }
+    let atop = (top_x - a.socket).abs() <= socket
+    let below = (low_x - b.socket).abs() <= socket
+    // A nearly horizontal jam can lever off the vertical wall of a socket
+    // even when the other end is over space. An upright catch needs both.
+    if (atop || below) && (latch || (!lost && p.lean.abs() < 65.0)) {
+        p.risk = 0.0
+        p.grade = 2.0
+        let correction = if below { b.socket - low_x } else { a.socket - top_x }
+        p.target = p.x + correction
+    } else if lost {
+        p.risk = 3.0
+        p.grade = -1.0
+    } else {
+        p.risk = std.num.max(a.grip_loss, b.grip_loss) + p.lean.abs() / 100.0 + load * 0.24
+        p.grade = if p.risk + 0.39 + 0.11 * load < 1.0 { 1.0 } else { 0.0 }
+    }
+}
+
+pub fn take(mut p: Pad) {
+    if p.mode != HELD {
+        p.mode = HELD
+        p.age = 0.0
+        p.curl = 0.0
+        p.speed = 0.0
+        p.lean = 0.0
+    }
+}
+
+pub fn aim(mut p: Pad, x: f64, lean: f64, load: f64) {
+    p.x = std.num.clamp(x, -80.0, KERNEL - 10.0)
+    // Mechanical centering has a detent. On touch this absorbs hand tremor.
+    p.lean = if lean.abs() < 16.0 { 0.0 } else { std.num.clamp(lean, -252.0, 252.0) }
+    inspect(mut p, load)
+}
+
+pub fn plant(mut p: Pad, load: f64) {
+    inspect(mut p, load)
+    p.age = 0.0
+    if p.grade < 0.0 {
+        p.mode = LOOSE
+        return
+    }
+    p.mode = PLANTED
+    if p.grade == 2.0 {
+        let original = p.x
+        p.x = p.target
+        inspect(mut p, load)
+        if p.grade != 2.0 {
+            p.x = original
+            inspect(mut p, load)
+        }
+    }
+    p.recoil = 5.0
+}
+
+pub fn seat(mut p: Pad, load: f64, pressure: f64, other_support: bool) {
+    p.age += DT
+    let goal = if p.mode == HELD { 0.42 } else if p.mode == LOOSE { 0.63 } else { 1.0 }
+    p.recoil += ((goal - p.extension) * 780.0 - p.recoil * 39.0) * DT
+    p.extension += p.recoil * DT
+    if p.mode != PLANTED { return }
+    inspect(mut p, load)
+    if p.grade == 2.0 {
+        p.speed = 0.0
+        p.curl = 0.0
+        return
+    }
+    if p.grade < 0.0 {
+        p.mode = LOOSE
+        p.age = 0.0
+        return
+    }
+    let solo = if other_support { 0.0 } else { 0.16 }
+    let force = p.risk + solo + pressure * (0.23 + load * 0.11)
+    if force > 1.0 {
+        p.curl += (0.16 + 1.72 * (force - 1.0)) * DT
+    } else if p.curl < 1.0 || force < 0.87 {
+        p.curl = std.num.max(0.0, p.curl - (1.0 - force) * DT * 3.8)
+    }
+    if p.curl >= 1.0 {
+        let direction = if p.shear < 0.0 { -1.0 } else { 1.0 }
+        p.curl = 1.0
+        p.speed += direction * (92.0 + 186.0 * pressure + p.shear.abs() * 130.0) * DT
+        p.lean *= 1.0 + 0.48 * DT
+    } else {
+        p.speed *= 0.87
+    }
+    if p.speed.abs() > 0.02 {
+        p.x += p.speed * DT
+        inspect(mut p, load)
+        if p.grade < 0.0 {
+            p.mode = LOOSE
+            p.age = 0.0
+        }
+        if p.grade == 2.0 {
+            plant(mut p, load)
+            p.speed = 0.0
+            p.curl = 0.0
+        }
+    }
+}
