@@ -30,7 +30,39 @@
     <link rel="preload" href="../fonts/nunito-sans.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="../common.css" />
     <link rel="stylesheet" href="./play.css" />
-    <script type="module" src="./app.js"></script>
+    <link rel="modulepreload" href="./app.js?v=1.0.2" />
+    <script type="module">
+      // Keep recovery independent of both the renderer and the Wasm download.
+      try {
+        await import('./app.js?v=1.0.2')
+      } catch (err) {
+        console.error(err)
+        const button = document.getElementById('begin')
+        document.getElementById('start-label').textContent = 'Reload'
+        button.disabled = false
+        button.addEventListener('click', () => location.reload(), { once: true })
+        for (const node of document.querySelectorAll('#title .upper, .menu-row, #title-hint, #teaser'))
+          node.hidden = true
+        document.getElementById('load-message').textContent =
+          'We couldn’t load the chair. Check your connection and reload.'
+        button.focus({ preventScroll: true })
+        // The normal input module might be the file that failed. Require
+        // a fresh press so holding A cannot start an endless reload loop.
+        let released = false
+        function retryWithPad() {
+          try {
+            const pads = Array.from(navigator.getGamepads())
+            const down = pads.some(pad => pad?.buttons[0]?.pressed || pad?.buttons[9]?.pressed)
+            if (down && released) return button.click()
+            released = !down
+            requestAnimationFrame(retryWithPad)
+          } catch {
+            // The embedding page can deny controller access.
+          }
+        }
+        if (navigator.getGamepads) requestAnimationFrame(retryWithPad)
+      }
+    </script>
   </head>
   <body>
     <main id="game" data-view="title">
@@ -52,31 +84,47 @@
             One knight. Two props.<br />
             A very deep sleeper.
           </p>
-          <button class="cta" id="begin" data-act="begin" disabled>
+          <button class="cta" id="begin" data-act="begin" autocomplete="off" disabled>
             <span class="coin">1¢</span><span id="start-label">Warming up…</span
             ><svg aria-hidden="true"><use href="../art/icons.svg#arrow" /></svg>
           </button>
           <div class="menu-row">
-            <button class="plain" data-act="help">
+            <button class="plain" data-act="help" autocomplete="off" disabled>
               <svg aria-hidden="true"><use href="../art/icons.svg#book" /></svg>How to play
             </button>
             <i></i>
-            <button class="plain" data-act="records">
+            <button class="plain" data-act="records" autocomplete="off" disabled>
               <svg aria-hidden="true"><use href="../art/icons.svg#medal" /></svg>Records
             </button>
           </div>
-          <button class="plain" id="fresh" data-act="new" hidden>Start over</button>
+          <button class="plain" id="fresh" data-act="new" hidden autocomplete="off" disabled>
+            Start over
+          </button>
           <p id="load-message" role="status"></p>
         </div>
         <div class="upper">
-          <button class="tool volume" title="Mute (M)" data-act="mute" aria-label="Mute">
+          <button
+            class="tool volume"
+            title="Mute (M)"
+            data-act="mute"
+            aria-label="Mute"
+            autocomplete="off"
+            disabled
+          >
             <svg aria-hidden="true"><use href="../art/icons.svg#sound" /></svg>
           </button>
-          <button class="tool" title="Settings" aria-label="Settings" data-act="settings">
+          <button
+            class="tool"
+            title="Settings"
+            aria-label="Settings"
+            data-act="settings"
+            autocomplete="off"
+            disabled
+          >
             <svg aria-hidden="true"><use href="../art/icons.svg#knobs" /></svg>
           </button>
         </div>
-        <span class="hint eyebrow" id="title-hint" aria-hidden="true">Press Enter to start</span>
+        <span class="hint eyebrow" id="title-hint" aria-hidden="true" hidden>Press Enter to start</span>
         <a class="plain home" href="../" aria-label="Go to game website"
           ><svg aria-hidden="true"><use href="../art/icons.svg#back" /></svg>Website</a
         >

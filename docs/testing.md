@@ -27,7 +27,7 @@ This needs Playwright's system dependencies and working H.264 and AAC support in
 | Test | Scope |
 | --- | --- |
 | [Screens](../tests/screens.mjs) | Chromium touch layout checks for the title, a saved trip and the first pair of props at 13 viewport sizes. Includes a simulated landscape display cutout. |
-| [Session](../tests/session.mjs) | Pause mid-drag, reload, failed Wasm download and recovery, storage blocked in a cross-origin frame, orientation change, automatic retry, mouse flick, keyboard wedge, settings and controller menus. Chromium also exercises direct finger dragging and interrupted touch. |
+| [Session](../tests/session.mjs) | Pause mid-drag, reload, failed Wasm download, delayed retry and gamepad recovery after a failed JavaScript download, storage blocked in a cross-origin frame, orientation change, automatic retry, mouse flick, keyboard wedge, settings and controller menus. Chromium also exercises direct finger dragging and interrupted touch. |
 | [Browser](../tests/browser.mjs) | Lose, retry, travel to the kernel and back, play or skip the ending, check records, start another trip and pause. Uses keyboard and mouse events and a simulated standard Gamepad API on all three engines. Chromium additionally supplies multi-contact touch events. |
 | [Website](../tests/site.mjs) | Desktop and portrait navigation, voice sample, movie playback, seeking, captions, load demonstration, equipment drawer, gallery, credits and player links. Chromium also runs axe-core on the website, title, live game and settings. |
 | [Slow field guide](../tests/lesson.mjs) | Hold the first JavaScript and Wasm downloads open and switch loads. Test the last choice, pause and replay on two small phones with storage blocked. |

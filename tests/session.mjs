@@ -233,12 +233,23 @@ async function directDrag(browser) {
 }
 
 async function requiresBlood(browser) {
-  // Block just this browser's first Wasm response. No server is changed.
+  // A cacheable document lets Firefox restore form state across a reload.
+  // Reproduce Pages on the local server too, which normally sends no-store.
   const p = await browser.newPage({ viewport: { width: 390, height: 844 } })
   watch(p)
   await instrument(p)
-  await p.route('**/play/wider.wasm', route => route.fulfill({ status: 503, body: 'Offline' }), {
-    times: 1,
+  if (!process.env.LIVE)
+    await p.route('**/play/', async route => {
+      const response = await route.fetch()
+      const headers = { ...response.headers(), 'cache-control': 'max-age=600' }
+      await route.fulfill({ response, headers })
+    })
+  let requests = 0
+  const slow = Promise.withResolvers()
+  await p.route('**/play/wider.wasm', async route => {
+    if (++requests === 1) return route.fulfill({ status: 503, body: 'Offline' })
+    await slow.promise
+    await route.continue()
   })
   await p.goto(app.base + 'play/')
   await p.locator('#load-message:not(:empty)').waitFor()
@@ -246,11 +257,53 @@ async function requiresBlood(browser) {
   assert.equal(await p.evaluate(() => window.testChair.read()), null)
   assert.equal(await view(p), 'title')
   assert.equal(await p.evaluate(() => document.activeElement.id), 'begin')
-  await Promise.all([p.waitForEvent('domcontentloaded'), p.keyboard.press('Enter')])
+  await Promise.all([
+    p.waitForRequest('**/play/wider.wasm'),
+    p.waitForEvent('load'),
+    p.keyboard.press('Enter'),
+  ])
+  try {
+    // The retry was enabled in the previous document. It must not become
+    // an enabled, unresponsive Start button while the new Wasm is in flight.
+    assert.equal(await get(p, 'start-label'), 'Warming up…')
+    assert(await p.locator('#begin').isDisabled())
+    assert.equal(await p.locator('#title button:enabled').count(), 0)
+    assert.equal(await p.evaluate(() => window.testChair.read()), null)
+  } finally {
+    slow.resolve()
+  }
   await ready(p)
   assert.equal(await get(p, 'start-label'), 'Start house call')
+  assert.equal(await p.locator('#title button:disabled').count(), 0)
   await p.keyboard.press('Enter')
   assert.equal((await frame(p, 25)).steps, 25)
+  assert.equal(await view(p), 'play')
+  await p.close()
+}
+
+async function missingControls(browser) {
+  const p = await browser.newPage()
+  watch(p)
+  await instrument(p, { pad: true })
+  await p.route('**/play/controls.js', route => route.fulfill({ status: 503, body: 'Offline' }), {
+    times: 1,
+  })
+  await p.goto(app.base + 'play/')
+  await p.locator('#load-message:not(:empty)').waitFor()
+  assert.equal(await get(p, 'start-label'), 'Reload')
+  // Holding A through an outage must not cause a reload loop.
+  await p.evaluate(() => window.testChair.buttons([0]))
+  await frame(p, 2)
+  await frame(p, 2)
+  assert.equal(await get(p, 'start-label'), 'Reload')
+  await p.evaluate(() => window.testChair.buttons())
+  await frame(p, 2)
+  await p.evaluate(() => window.testChair.buttons([0]))
+  await Promise.all([p.waitForEvent('load'), frame(p, 2)])
+  await ready(p)
+  assert.equal(await get(p, 'start-label'), 'Start house call')
+  await p.evaluate(() => window.testChair.buttons([0]))
+  await frame(p, 2)
   assert.equal(await view(p), 'play')
   await p.close()
 }
@@ -264,11 +317,12 @@ try {
       await padMenus(b)
       await rescue(b)
       await requiresBlood(b)
+      await missingControls(b)
       if (engine === 'chromium') await directDrag(b)
       assert.deepEqual(browserErrors, [])
       console.log(
         engine,
-        'save, resume, blocked storage, cross-origin iframe, resize, retry, jam, settings, gamepad and Wasm outage recovery passed'
+        'save, resume, blocked storage, cross-origin iframe, resize, retry, jam, settings, gamepad, JS and Wasm outage recovery passed'
       )
     } finally {
       await b.close()

@@ -507,7 +507,9 @@ function start(model) {
   })
   ready = true
   if (book.save && !sim.resume(book.save)) book.clear()
-  $('begin').disabled = false
+  // Never inherit a previous visit's enabled buttons before boot completes.
+  for (const button of root.querySelectorAll('#title button')) button.disabled = false
+  $('title-hint').hidden = false
   setView('title')
   settings()
   resize()
@@ -558,16 +560,4 @@ function start(model) {
   film.prepare()
 }
 settings()
-boot()
-  .then(start)
-  .catch(err => {
-    console.error(err)
-    $('start-label').textContent = 'Reload'
-    $('begin').disabled = false
-    $('begin').addEventListener('click', () => location.reload(), { once: true })
-    // The other menu handlers require a live Blood instance.
-    for (const node of root.querySelectorAll('#title .upper, .menu-row, #title-hint, #teaser'))
-      node.hidden = true
-    $('load-message').textContent = 'We couldn’t load the chair. Check your connection and reload.'
-    $('begin').focus({ preventScroll: true })
-  })
+start(await boot())
