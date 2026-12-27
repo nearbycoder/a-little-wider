@@ -38,7 +38,6 @@ const types = {
   '.webp': ['image/webp'],
   '.woff2': ['font/woff2', 'application/font-woff2', 'application/octet-stream'],
 }
-const trailer = 'media/trailer.mp4'
 const binary = 'play/wider.wasm'
 let bytes = 0,
   verified = 0,
@@ -77,16 +76,18 @@ console.log(
   'bytes. MIME and cross-origin media checks passed.'
 )
 
-const movie = asset(trailer)
-const start = movie.length - 4096
-const r = await request(trailer, { Range: 'bytes=' + start + '-' })
-assert.equal(r.status, 206, 'Trailer is not seekable')
-assert.equal(
-  r.headers.get('content-range'),
-  'bytes ' + start + '-' + (movie.length - 1) + '/' + movie.length
-)
-assert.deepEqual(Buffer.from(await r.arrayBuffer()), movie.subarray(start))
-console.log('Trailer byte-range request and final bytes verified')
+for (const trailer of ['media/trailer-720.mp4', 'media/trailer.mp4']) {
+  const movie = asset(trailer)
+  const start = movie.length - 4096
+  const r = await request(trailer, { Range: 'bytes=' + start + '-' })
+  assert.equal(r.status, 206, 'Trailer is not seekable')
+  assert.equal(
+    r.headers.get('content-range'),
+    'bytes ' + start + '-' + (movie.length - 1) + '/' + movie.length
+  )
+  assert.deepEqual(Buffer.from(await r.arrayBuffer()), movie.subarray(start))
+  console.log(trailer, 'byte-range request and final bytes verified')
+}
 const module = await WebAssembly.compile(wasm)
 assert.equal(WebAssembly.Module.imports(module).length, 0)
 console.log('Public Blood Wasm SHA-256', hash(wasm))

@@ -35,34 +35,41 @@ function path(data, ...tags) {
   return data
 }
 
-test('fast-start 46 second H.264 trailer has exactly one picture and one stereo AAC track', () => {
-  const video = read('media/trailer.mp4')
-  const container = boxes(video).map(b => b.tag)
-  assert(container.indexOf('moov') < container.indexOf('mdat'))
-  assert.equal(container[0], 'ftyp')
-  const movie = path(video, 'moov')
-  const tracks = boxes(movie).filter(b => b.tag === 'trak')
-  assert.equal(tracks.length, 2, 'English captions are supplied as a sidecar')
-  const formats = []
-  for (const { body: track } of tracks) {
-    const mdhd = path(track, 'mdia', 'mdhd')
-    assert.equal(mdhd[0], 0)
-    const seconds = mdhd.readUInt32BE(16) / mdhd.readUInt32BE(12)
-    assert(Math.abs(seconds - 46) < 0.06)
-    const stbl = path(track, 'mdia', 'minf', 'stbl')
-    const [{ tag, body }] = boxes(path(stbl, 'stsd').subarray(8))
-    formats.push(tag)
-    if (tag === 'avc1') {
-      assert.equal(body.readUInt16BE(24), 1920)
-      assert.equal(body.readUInt16BE(26), 1080)
-      assert.equal(path(stbl, 'stsz').readUInt32BE(8), 46 * 30)
-    } else {
-      assert.equal(body.readUInt16BE(16), 2)
-      assert.equal(body.readUInt16BE(24), 48000)
+for (const [name, width, height] of [
+  ['trailer', 1920, 1080],
+  ['trailer-720', 1280, 720],
+]) {
+  test(height + 'p fast-start 46 second trailer has one H.264 picture and one stereo AAC track', () => {
+    const video = read('media/' + name + '.mp4')
+    if (height === 720) assert(video.length < 12000000)
+
+    const container = boxes(video).map(b => b.tag)
+    assert(container.indexOf('moov') < container.indexOf('mdat'))
+    assert.equal(container[0], 'ftyp')
+    const movie = path(video, 'moov')
+    const tracks = boxes(movie).filter(b => b.tag === 'trak')
+    assert.equal(tracks.length, 2, 'English captions are supplied as a sidecar')
+    const formats = []
+    for (const { body: track } of tracks) {
+      const mdhd = path(track, 'mdia', 'mdhd')
+      assert.equal(mdhd[0], 0)
+      const seconds = mdhd.readUInt32BE(16) / mdhd.readUInt32BE(12)
+      assert(Math.abs(seconds - 46) < 0.06)
+      const stbl = path(track, 'mdia', 'minf', 'stbl')
+      const [{ tag, body }] = boxes(path(stbl, 'stsd').subarray(8))
+      formats.push(tag)
+      if (tag === 'avc1') {
+        assert.equal(body.readUInt16BE(24), width)
+        assert.equal(body.readUInt16BE(26), height)
+        assert.equal(path(stbl, 'stsz').readUInt32BE(8), 46 * 30)
+      } else {
+        assert.equal(body.readUInt16BE(16), 2)
+        assert.equal(body.readUInt16BE(24), 48000)
+      }
     }
-  }
-  assert.deepEqual(formats, ['avc1', 'mp4a'])
-})
+    assert.deepEqual(formats, ['avc1', 'mp4a'])
+  })
+}
 
 test('the trailer includes every narrated line in one non-overlapping set of English cues', () => {
   const voice = json('scripts/voice-cuts.json')

@@ -135,86 +135,101 @@ function mode(name) {
 for (const btn of all('[data-mode]')) btn.addEventListener('click', () => mode(btn.dataset.mode))
 mode(matchMedia('(pointer:coarse)').matches ? 'touch' : 'mouse')
 
-// Load the second Wasm instance only when the guide is near the viewport.
+// The observer may warm the simulation, but only the visitor picks a load
+// or starts playback. Keep that intent even when the module is in flight.
 const demo = $('demo')
 const replay = $('demo-play')
 const result = $('test-result')
-let loading = null,
-  load = 0,
-  raf = 0,
-  step = 0,
-  busy = false
+const choices = all('[data-load]')
+let lesson = null
+let preparing = false
+let load = 0
+let step = 0
+let playing = false
+let raf = 0
 let lastFrame = 0
-async function prepare() {
-  return (loading ||= import('./lesson.js')
-    .then(m => m.prepare($('tooth')))
-    .catch(() => {
-      result.textContent = 'Try this tooth in the game.'
-      return null
-    }))
-}
-function previewButton(playing, done) {
+
+function previewButton(done = false) {
   replay.setAttribute(
     'aria-label',
     playing ? 'Pause demonstration' : done ? 'Replay demonstration' : 'Play demonstration'
   )
   symbol(replay, playing ? 'pause' : done ? 'reset' : 'play')
 }
-function pause() {
+function pause(done = false) {
   cancelAnimationFrame(raf)
   raf = 0
-  previewButton(false, !step)
+  playing = false
+  previewButton(done)
 }
-async function select(n, staticOnly = false) {
-  if (busy) return
-  busy = true
-  pause()
-  if (n !== null || staticOnly) step = 0
-  if (n !== null) load = n
-  for (const k of all('[data-load]')) k.setAttribute('aria-pressed', String(+k.dataset.load === load))
-  const draw = await prepare()
-  busy = false
-  if (!draw) return
-  result.textContent = ''
-  if (staticOnly) {
-    draw(load)
-    previewButton(false, false)
-    return
-  }
-  previewButton(true, false)
-  let prev = 0
-  function next(now) {
-    if (prev) step += Math.min(8, (now - prev) * 0.12)
-    prev = now
-    if (reduced) step = 320
-    if (now - lastFrame > 28 || !step || reduced) {
-      lastFrame = now
-      const end = draw(load, step)
-      if (end) {
-        result.textContent = load ? 'The loaded chair slips.' : 'The empty chair holds.'
-        step = 0
-        pause()
-        return
-      }
+function advanceDemo(now) {
+  if (!playing) return
+  if (reduced || now - lastFrame >= 28) {
+    step += Math.min(8, (now - lastFrame) * 0.12)
+    lastFrame = now
+    if (lesson(load, reduced ? Infinity : step)) {
+      result.textContent = load ? 'The loaded chair slips.' : 'The empty chair holds.'
+      step = 0
+      pause(true)
+      return
     }
-    raf = requestAnimationFrame(next)
   }
-  raf = requestAnimationFrame(next)
+  raf = requestAnimationFrame(advanceDemo)
 }
-for (const k of all('[data-load]')) k.addEventListener('click', () => select(+k.dataset.load))
-replay.addEventListener('click', () => (raf ? pause() : select(null)))
+function showDemo() {
+  result.textContent = ''
+  if (!reduced || !playing) lesson(load, step)
+  if (!playing) return
+  lastFrame = performance.now()
+  if (reduced) advanceDemo(lastFrame)
+  else raf = requestAnimationFrame(advanceDemo)
+}
+async function prepare() {
+  if (preparing || lesson) return
+  preparing = true
+  demo.setAttribute('aria-busy', 'true')
+  result.textContent = 'Setting the props…'
+  try {
+    const module = await import('./lesson.js')
+    lesson = await module.prepare($('tooth'))
+    // Read the latest choice once, after both JavaScript and Wasm arrive.
+    showDemo()
+  } catch {
+    pause()
+    result.textContent = 'Couldn’t load the chair. Press play to retry.'
+  } finally {
+    preparing = false
+    demo.setAttribute('aria-busy', 'false')
+  }
+}
+function select(n = null) {
+  cancelAnimationFrame(raf)
+  if (n !== null) {
+    step = 0
+    load = n
+    for (const k of choices) k.setAttribute('aria-pressed', String(+k.dataset.load === load))
+  }
+  playing = true
+  previewButton()
+  if (lesson) showDemo()
+  else prepare()
+}
+for (const k of choices) k.addEventListener('click', () => select(+k.dataset.load))
+replay.addEventListener('click', () => (playing ? pause() : select()))
 if ('IntersectionObserver' in window) {
   const observe = new IntersectionObserver(
     entries => {
-      for (const e of entries) {
-        if (e.isIntersecting && !loading) select(0, true)
-        if (!e.isIntersecting && raf) pause()
+      if (entries.at(-1).isIntersecting) prepare()
+      else if (playing) {
+        // A fast scroll can leave an older "outside" notification queued.
+        const bounds = demo.getBoundingClientRect()
+        if (bounds.bottom < -220 || bounds.top > innerHeight + 220) pause()
       }
     },
     { rootMargin: '220px' }
   )
   observe.observe(demo)
-} else select(0, true)
+} else prepare()
 
 const rack = all('[data-still]')
 const enlarge = $('enlarged')

@@ -30,6 +30,8 @@ This needs Playwright's system dependencies and working H.264 and AAC support in
 | [Session](../tests/session.mjs) | Pause mid-drag, reload, failed Wasm download and recovery, storage blocked in a cross-origin frame, orientation change, automatic retry, mouse flick, keyboard wedge, settings and controller menus. Chromium also exercises direct finger dragging and interrupted touch. |
 | [Browser](../tests/browser.mjs) | Lose, retry, travel to the kernel and back, play or skip the ending, check records, start another trip and pause. Uses keyboard and mouse events and a simulated standard Gamepad API on all three engines. Chromium additionally supplies multi-contact touch events. |
 | [Website](../tests/site.mjs) | Desktop and portrait navigation, voice sample, movie playback, seeking, captions, load demonstration, equipment drawer, gallery, credits and player links. Chromium also runs axe-core on the website, title, live game and settings. |
+| [Slow field guide](../tests/lesson.mjs) | Hold the first JavaScript and Wasm downloads open and switch loads. Test the last choice, pause and replay on two small phones with storage blocked. |
+| [Touchscreen trailer](../tests/stream.mjs) | Cold 720p playback and seeking in a landscape viewport with reduced motion and blocked storage. Chromium also limits transfer to 512 KiB/s and adds 90 ms latency. |
 | [Embedded trailer](../tests/embed.mjs) | Cross-origin reader with a single English track. Check active captions after seeking and sample the decoded picture. |
 | [Browser mix](../tests/audio.mjs) | Sample the outgoing Web Audio graph in Chromium, check silence on mute and listen for signal without clipping during a full-volume bite and restart. No microphone access. |
 
@@ -47,7 +49,7 @@ LIVE=https://nearbycoder.github.io/a-little-wider/ QA_BROWSERS=chromium,firefox,
 npm run levels
 ```
 
-The [release check](../scripts/verify-release.mjs) uses unauthenticated GETs, compares the served bytes with the local distribution, checks media CORS and types, requests the last 4 KiB of the movie by byte range, and plays the downloaded Wasm through both winning routes. The hidden Pages configuration marker is excluded. To embed the game, allow `gamepad` and `fullscreen` on the frame and allow it to receive pointer and keyboard focus.
+The [release check](../scripts/verify-release.mjs) uses unauthenticated GETs, compares the served bytes with the local distribution, checks media CORS and types, requests the last 4 KiB of each movie by byte range, and plays the downloaded Wasm through both winning routes. The hidden Pages configuration marker is excluded. To embed the game, allow `gamepad` and `fullscreen` on the frame and allow it to receive pointer and keyboard focus.
 
 [The level check](../scripts/levels.mjs) requires FFmpeg. It measures the decoded release files, including overshoot from lossy encoding. At release the loudest game voice was −2.85 dBTP. The trailer was −16.15 LUFS integrated and −4.19 dBTP. Repeat the measurements after any changes to the mix.
 

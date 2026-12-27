@@ -87,8 +87,8 @@ async function preview(browser, name, w, h, interact = false) {
     }))
     assert(
       initial.playing &&
-        initial.width === 1920 &&
-        initial.height === 1080 &&
+        initial.width === 1280 &&
+        initial.height === 720 &&
         initial.tracks === 1 &&
         Math.abs(initial.duration - 46) < 0.06,
       JSON.stringify(initial)

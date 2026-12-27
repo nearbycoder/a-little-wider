@@ -54,7 +54,7 @@ npm run levels
 
 The first two commands replace the edited images and film in [media](../media/). The [edit list](../scripts/reel.js) runs input streams from the lip and keeps snapshots of the resulting Blood state. [The capture script](../scripts/record.mjs) renders these using the shipping painter and X-ray sequence. The cut includes successful crossings, a missed catch, a second coin, extraction and a very late defeat. Framing, speed, title cards and the sound mix are edited for the trailer.
 
-The [mix script](../scripts/mix.mjs) lays the public stems against the cuts at 48 kHz. Score automation, a short spatial pan on effects, a final limiter and a decode check keep the voice audible over the brass. The 46-second fast-start MP4 carries H.264 at 1920 × 1080 and 30 fps, plus stereo AAC. The recorder reports a digest of the input frames and uses a single encoder thread to make local rebuilds repeatable. Browser and codec versions can affect the encoded bytes.
+The [mix script](../scripts/mix.mjs) lays the public stems against the cuts at 48 kHz. Score automation, a short spatial pan on effects, a final limiter and a decode check keep the voice audible over the brass. The 46-second fast-start [master](../media/trailer.mp4) carries H.264 at 1920 × 1080 and 30 fps, plus stereo AAC. The website plays the [smaller stream](../media/trailer-720.mp4) at 1280 × 720. It keeps the exact AAC track and uses one-second keyframe intervals for seeking. Run `npm run stream` to regenerate it from the master without recapturing gameplay. The recorder reports a digest of the input frames and uses a single encoder thread to make local rebuilds repeatable. Browser and codec versions can affect the encoded bytes.
 
 The website uses a single external [English WebVTT track](../media/trailer.vtt). For an offline player that requires a subtitle track inside the file, make a separate copy.
 
@@ -64,4 +64,4 @@ ffmpeg -i media/trailer.mp4 -i media/trailer.vtt \\
   -metadata:s:s:0 language=eng -movflags +faststart wider-offline.mp4
 ```
 
-For a web embed, keep the web MP4 and the VTT separate. Duplicated English tracks can prevent captions from appearing on WebKit. Use a video element with `crossorigin="anonymous"` before loading a cross-origin track.
+For a web embed, use `media/trailer-720.mp4` and keep the MP4 and VTT separate. Duplicated English tracks can prevent captions from appearing on WebKit. Use a video element with `crossorigin="anonymous"` before loading a cross-origin track.

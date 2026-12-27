@@ -2,7 +2,7 @@
 
 [![A knight in a dental chair reaches for a kernel of popcorn between a dragon’s teeth.](media/cover.jpg)](https://nearbycoder.github.io/a-little-wider/play/)
 
-**[Play in your browser](https://nearbycoder.github.io/a-little-wider/play/)** · [House call and field guide](https://nearbycoder.github.io/a-little-wider/) · [46-second trailer](https://nearbycoder.github.io/a-little-wider/media/trailer.mp4) · [English captions](media/trailer.vtt) · [Gallery](https://nearbycoder.github.io/a-little-wider/#gallery)
+**[Play in your browser](https://nearbycoder.github.io/a-little-wider/play/)** · [House call and field guide](https://nearbycoder.github.io/a-little-wider/) · [46-second trailer](https://nearbycoder.github.io/a-little-wider/media/trailer-720.mp4) · [1080p download](https://nearbycoder.github.io/a-little-wider/media/trailer.mp4) · [English captions](media/trailer.vtt) · [Gallery](https://nearbycoder.github.io/a-little-wider/#gallery)
 
 Every Saturday, Nell falls asleep on the roof of the Palace cinema. Tonight there's popcorn stuck behind her last molar. For a penny, the machine at her lip dispenses Sir Clove, a knight with two spring props, a dental chair and a very long fork.
 

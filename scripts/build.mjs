@@ -29,6 +29,7 @@ const files = [
   'NOTICES.md',
   'docs/licenses/blood-MIT.txt',
   'media/trailer.mp4',
+  'media/trailer-720.mp4',
   'media/trailer.vtt',
 ]
 function list(folder, filter) {
@@ -56,7 +57,7 @@ for (const key of files) {
 for (const page of files.filter(s => /\.(html|css)$/.test(s))) {
   const raw = readFileSync(resolve(target, page), 'utf8')
   for (const match of raw.matchAll(/(?:\b(?:src|href|poster|content)=["']|url\(["']?)([^)"'\s#]+)/g)) {
-    let ref = match[1]
+    let ref = match[1].split('?')[0]
     if (!ref.startsWith('.') && !ref.startsWith('/')) continue
     if (ref.endsWith('/')) ref += 'index.html'
     const asset = resolve(target, dirname(page), ref)

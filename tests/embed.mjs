@@ -11,7 +11,7 @@ const shell = createServer((_, res) => {
   res.end(`<!doctype html><html lang="en"><title>Cross-origin playback test</title>
     <button id="watch">Watch</button><button id="cc">English</button>
     <video width="640" height="360" crossorigin="anonymous" id="film" playsinline controls preload="none">
-      <source type="video/mp4" src="${app.base}media/trailer.mp4">
+      <source type="video/mp4" src="${app.base}media/trailer-720.mp4">
       <track kind="captions" srclang="en" label="English" src="${app.base}media/trailer.vtt">
     </video>
     <script>
