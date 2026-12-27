@@ -29,7 +29,8 @@ const types = {
   '.wasm': ['application/wasm'],
   '.css': ['text/css'],
   '.html': ['text/html'],
-  '.mp3': ['audio/mpeg'],
+  // The local server uses audio/mpeg. GitHub Pages serves audio/mp3.
+  '.mp3': ['audio/mpeg', 'audio/mp3'],
   '.mp4': ['video/mp4'],
   '.vtt': ['text/vtt'],
   '.jpg': ['image/jpeg'],
