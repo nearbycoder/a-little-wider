@@ -37,7 +37,7 @@ function list(folder, filter) {
     if (filter.test(name)) files.push(folder + '/' + name)
   }
 }
-list('play', /^[\w.-]+\.(js|wasm|css|html)$/)
+list('play', /^[\w.-]+\.(js|wasm|css|html|png|webmanifest)$/)
 list('art', /^[\w-]+\.(svg|webp)$/)
 list('media', /^[\w-]+\.jpg$/)
 list('fonts', /^[\w-]+\.(woff2|txt)$/)
