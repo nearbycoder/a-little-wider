@@ -40,7 +40,7 @@ The checked-in build includes the compiled game and all runtime assets. The webs
 
 ## Build from Blood
 
-Install the **v0.0.24** toolchain from [Blood](https://blood-lang.org/) with its accompanying standard library. The [compiler wrapper](scripts/blood) expects `~/.blood/toolchains/v0.0.24/blood` or an absolute `BLOOD_BIN` path to that version. It keeps the compiler database and cache separate for each checkout. The build scripts use Bash and standard Unix utilities.
+Install the **v0.0.28** toolchain from [Blood](https://blood-lang.org/) with its accompanying standard library. The [compiler wrapper](scripts/blood) expects `~/.blood/toolchains/v0.0.28/blood` or an absolute `BLOOD_BIN` path to that version. It keeps the compiler database and cache separate for each checkout. The build scripts use Bash and standard Unix utilities.
 
 ```sh
 npm ci

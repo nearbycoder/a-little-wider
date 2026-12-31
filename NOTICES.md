@@ -9,7 +9,7 @@ The browser uses locally hosted Latin variable subsets from the Fontsource packa
 
 ## Runtime
 
-[Blood](https://blood-lang.org/) v0.0.24, copyright 2026 Anomaly. The build links a small part of the Blood runtime into WebAssembly. See the [upstream MIT License](docs/licenses/blood-MIT.txt).
+[Blood](https://blood-lang.org/) v0.0.28, copyright 2026 Anomaly. The build links a small part of the Blood runtime into WebAssembly. See the [upstream MIT License](docs/licenses/blood-MIT.txt).
 
 ## Production tools
 
